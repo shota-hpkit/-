@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en" class=""><head><script>window.livecodes = window.livecodes || {};</script><title>Untitled Project</title><meta name="title" content="Untitled Project"><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="stylesheet" href="./style.css"><script src="https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.js" async=""></script><script type="importmap">{
+  "imports": {}
+}</script></head><body>
+
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>日報確認 - botto</title>
+<style>
+  :root {
+    --primary: #4C6AA8;
+    --primary-deep: #304D81;
+    --secondary: #5E697F;
+    --accent-blue: #005FCB;
+    --sub: #6F6B99;
+    --text-main: #261E33;
+    --text-sub: #515151;
+    --text-placeholder: #A8A8A8;
+    --text-placeholder-2: #888B97;
+    --text-disabled: #9B95A7;
+    --text-danger: #CF4A41;
+    --border-table: #CBCBCB;
+    --border-main: #8A8A8A;
+    --bg-main: #F8F8F8;
+    --bg-sub: #FFFFFF;
+    --bg-sub-2: #F1F1F5;
+    --bg-text: #FAFAFA;
+    --success: #14A32B;
+    --success-bg: #DAFBE5;
+    --danger: #E26060;
+    --accent-yellow-bg: #FFF7E1;
+    --hero-grad-start: #5799CC;
+    --hero-grad-mid: #A0C1DA;
+    --hero-grad-end: #D8F3FF;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+    background: #E0E2E8;
+    color: var(--text-main);
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior: none;
+    display: flex;
+    justify-content: center;
+  }
+
+  .device {
+    width: 375px;
+    min-height: 100vh;
+    background: var(--bg-main);
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* ========================================
+   * 未処理一覧画面
+   * ======================================== */
+  .unprocessed-screen {
+    background: #fff;
+    min-height: 100vh;
+    padding-bottom: 90px;
+    display: none;
+  }
+  .unprocessed-screen.active { display: block; }
+
+  .unprocessed-header {
+    background: #fff;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .unprocessed-topbar {
+    display: flex;
+    align-items: center;
+    height: 51px;
+    padding: 0 8px;
+    position: relative;
+  }
+  .unprocessed-back {
+    width: 40px; height: 40px;
+    display: flex; align-items: center; justify-content: center;
+    background: none; border: none; cursor: pointer; padding: 0;
+    color: var(--text-main);
+  }
+  .unprocessed-back svg { width: 9px; height: 17px; }
+  .unprocessed-title {
+    position: absolute;
+    left: 50%; transform: translateX(-50%);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-main);
+  }
+  .unprocessed-section-head {
+    padding: 12px 20px 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .unprocessed-section-head h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-main);
+  }
+
+  .unprocessed-list {
+    padding: 0 15px;
+    display: flex; flex-direction: column;
+    gap: 16px;
+  }
+  .unprocessed-card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 0 0 0.5px rgba(0,0,0,0.04);
+    padding: 16px;
+  }
+  .unprocessed-card-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .unprocessed-card-author {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .unprocessed-card-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #E8D7C9, #B8967F);
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .unprocessed-card-avatar::before {
+    content: "";
+    position: absolute;
+    inset: 55% 22% 0 22%;
+    background: rgba(0,0,0,0.18);
+    border-radius: 50% 50% 0 0;
+  }
+  .unprocessed-card-meta {
+    display: flex; flex-direction: column;
+    gap: 2px;
+  }
+  .unprocessed-card-name-row {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13px;
+  }
+  .unprocessed-card-name-row .name {
+    font-weight: 700;
+    color: var(--text-main);
+  }
+  .unprocessed-card-name-row .date {
+    color: var(--text-main);
+    font-size: 12px;
+  }
+  .unprocessed-card-store {
+    font-size: 12px;
+    color: var(--text-main);
+  }
+  .unprocessed-card-bookmark {
+    color: var(--text-placeholder);
+    width: 24px; height: 24px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .unprocessed-card-bookmark svg { width: 11px; height: 14px; }
+  .unprocessed-card-body-block {
+    background: var(--bg-main);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    gap: 10px;
+    font-size: 13px;
+    line-height: 19px;
+    color: var(--text-main);
+    margin-bottom: 14px;
+  }
+  .unprocessed-card-body-icon {
+    width: 18px; height: 18px;
+    flex-shrink: 0;
+    color: var(--sub);
+  }
+  .unprocessed-card-body-icon svg { width: 100%; height: 100%; }
+  .unprocessed-card-confirm {
+    width: 100%;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 30px;
+    padding: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    height: 44px;
+    cursor: pointer;
+    box-shadow: 1px 1px 1.5px rgba(0,0,0,0.05);
+  }
+  .unprocessed-card-confirm:active { opacity: 0.85; }
+
+  /* ========================================
+   * 週報専用スタイル
+   * ======================================== */
+  /* 店舗ロゴアバター(円形・店舗カラーで識別) */
+  .store-logo-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+    box-shadow: 0 0 0 0.5px rgba(0,0,0,0.05);
+  }
+  .store-logo-avatar.lg {
+    width: 58px; height: 58px;
+    font-size: 26px;
+    margin-bottom: 9px;
+  }
+
+  /* 週報サマリー指標テーブル(ホームカード・未処理カード共通) */
+  .shuho-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-top: 10px;
+  }
+  .shuho-metrics-cell {
+    padding: 8px 4px;
+    text-align: center;
+    border-right: 0.5px solid var(--border-table);
+  }
+  .shuho-metrics-cell:last-child { border-right: none; }
+  .shuho-metrics-label {
+    font-size: 11px;
+    color: var(--text-main);
+    margin-bottom: 4px;
+  }
+  .shuho-metrics-value {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-main);
+    line-height: 1.2;
+  }
+  .shuho-metrics-diff {
+    font-size: 11px;
+    font-weight: 600;
+    margin-top: 2px;
+    line-height: 1.2;
+  }
+  .shuho-metrics-diff.up { color: var(--success); }
+  .shuho-metrics-diff.down { color: var(--danger); }
+
+  /* ヒーローの店舗情報(週報用) */
+  .hero-store-info {
+    display: flex; flex-direction: column;
+    align-items: center;
+    margin-bottom: 15px;
+    position: relative;
+  }
+  .hero-store-name {
+    color: var(--text-main);
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .hero-store-period {
+    color: var(--text-main);
+    font-size: 12px;
+  }
+  .hero-store-bookmark {
+    position: absolute;
+    right: 0; top: 24px;
+    color: var(--text-main);
+  }
+  .hero-store-bookmark svg { width: 11px; height: 14px; }
+
+  /* ヒーロー要約ブロック(週報) */
+  .hero-summary-block {
+    background: rgba(255,255,255,0.7);
+    border-radius: 13px;
+    padding: 14px;
+    color: var(--text-main);
+    font-size: 12px;
+    line-height: 18px;
+  }
+
+  /* ========================================
+   * 共通: ステータスバー
+   * ======================================== */
+  .status-bar {
+    height: 37px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #000;
+  }
+  .status-bar.on-blue { color: #000; }
+  .status-bar-right {
+    display: inline-flex; gap: 5px; align-items: center;
+  }
+  .status-bar-right span {
+    width: 17px; height: 12px;
+    background: currentColor;
+    -webkit-mask: var(--m) center/contain no-repeat;
+            mask: var(--m) center/contain no-repeat;
+  }
+  .sb-signal { --m: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 19 12'><rect x='0' y='8' width='3' height='4' rx='0.5'/><rect x='5' y='5' width='3' height='7' rx='0.5'/><rect x='10' y='2' width='3' height='10' rx='0.5'/><rect x='15' y='0' width='3' height='12' rx='0.5'/></svg>"); width: 18px; }
+  .sb-wifi { --m: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 12'><path d='M8.5 11.5l-2-2 a3 3 0 014 0z M2 5.5 a9 9 0 0113 0 M5 8.5 a5 5 0 017 0' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'/></svg>"); }
+  .sb-battery { --m: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 27 13'><rect x='0.5' y='0.5' width='23' height='12' rx='2.5' fill='none' stroke='black'/><rect x='2' y='2' width='20' height='9' rx='1.5'/><rect x='24' y='4' width='2' height='5' rx='1'/></svg>"); width: 27px; }
+
+  /* ========================================
+   * ホーム画面
+   * ======================================== */
+  .home-screen {
+    background: var(--bg-main);
+    padding-bottom: 90px;
+    display: none;
+  }
+  .home-screen.active { display: block; }
+
+  .home-header {
+    background: #fff;
+    box-shadow: 1px 1px 1px rgba(0,0,0,0.05);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .home-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 15px 8px;
+    height: 51px;
+  }
+  .home-avatar {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ffb6a8, #c89a7a);
+    position: relative;
+    overflow: hidden;
+  }
+  .home-avatar::before {
+    content: "";
+    position: absolute;
+    inset: 50% 25% 0 25%;
+    background: rgba(0,0,0,0.15);
+    border-radius: 50% 50% 0 0;
+  }
+  .home-logo {
+    display: flex; align-items: center; gap: 5px;
+    color: var(--primary);
+  }
+  .home-logo-mark {
+    width: 22px; height: 22px;
+    background: radial-gradient(circle at 50% 50%, var(--primary) 30%, transparent 32%),
+                conic-gradient(from 0deg, var(--primary) 0deg 30deg, transparent 30deg 60deg,
+                               var(--primary) 60deg 90deg, transparent 90deg 120deg,
+                               var(--primary) 120deg 150deg, transparent 150deg 180deg,
+                               var(--primary) 180deg 210deg, transparent 210deg 240deg,
+                               var(--primary) 240deg 270deg, transparent 270deg 300deg,
+                               var(--primary) 300deg 330deg, transparent 330deg 360deg);
+    -webkit-mask: radial-gradient(circle, transparent 30%, #000 30%);
+            mask: radial-gradient(circle, transparent 30%, #000 30%);
+  }
+  .home-logo-text {
+    font-size: 18px; font-weight: 700; letter-spacing: -0.5px;
+  }
+  .home-tabs {
+    display: flex;
+    align-items: center;
+    height: 36px;
+    position: relative;
+  }
+  .home-tab {
+    flex: 1;
+    display: flex; align-items: center; justify-content: center;
+    gap: 3px;
+    font-size: 13px; font-weight: 700;
+    color: var(--text-disabled);
+    position: relative;
+    padding-bottom: 6px;
+  }
+  .home-tab.active { color: var(--text-main); }
+  .home-tab.active::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 15%; right: 15%;
+    height: 2px;
+    background: var(--primary);
+    border-radius: 2px;
+  }
+  .home-tab-icon {
+    width: 21px; height: 21px;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .home-tab-icon svg { width: 21px; height: 21px; }
+  .badge {
+    background: var(--text-danger);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    border-radius: 11px;
+    min-width: 22px;
+    height: 17px;
+    padding: 0 5px;
+    display: inline-flex; align-items: center; justify-content: center;
+    line-height: 1;
+  }
+  .home-tab.active .badge { background: var(--text-danger); }
+  .home-tab:not(.active) .badge { background: #ffa39d; }
+  .badge-sm { min-width: 19px; height: 16px; font-size: 10px; padding: 0 4px; }
+
+  /* ホーム本文 */
+  .home-body {
+    padding: 18px 15px 30px;
+    display: flex; flex-direction: column; gap: 32px;
+  }
+  .home-section-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .home-section-title-wrap {
+    display: flex; align-items: center; gap: 5px;
+  }
+  .home-section-title {
+    font-size: 19px; font-weight: 700;
+    color: var(--text-main);
+  }
+  .btn-outline {
+    background: #fff;
+    border: 1px solid var(--primary);
+    border-radius: 30px;
+...
+</style><script src="./script.js"></script></body></html>
